@@ -1,6 +1,6 @@
 #include <BleGamepad.h>
 
-BleGamepad bleGamepad("ESP32 Controller", "Nix", 100);
+BleGamepad bleGamepad("MakeshiftController", "Nix", 100);
 
 
 // Joystick axes
@@ -44,8 +44,6 @@ void setup() {
   pinMode(buttonX, INPUT_PULLUP);
   pinMode(buttonY, INPUT_PULLUP);
 
-  // IMPORTANT:
-  // Do NOT add setWhichAxes or setButtonCount
   bleGamepad.begin();
 }
 
@@ -55,7 +53,6 @@ void handleButton(int pin, bool &lastState, int button)
   bool current = digitalRead(pin);
 
   if (current != lastState) {
-
     if (current == LOW) {
       bleGamepad.press(button);
     } 
@@ -95,12 +92,12 @@ void loop() {
 
 
     // Buttons
-    handleButton(buttonA, lastA, BUTTON_1);
+    handleButton(buttonA, lastA, BUTTON_5);
     handleButton(buttonB, lastB, BUTTON_2);
     handleButton(buttonX, lastX, BUTTON_3);
     handleButton(buttonY, lastY, BUTTON_4);
 
-    handleButton(joy1SW, lastSW1, BUTTON_5);
+    handleButton(joy1SW, lastSW1, BUTTON_1);
     handleButton(joy2SW, lastSW2, BUTTON_6);
 
 
