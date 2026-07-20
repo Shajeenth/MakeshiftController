@@ -1,7 +1,10 @@
 #include <BleGamepad.h>
+#include <Wire.h>
+#include <Adafruit_DRV2605.h>
 
-BleGamepad bleGamepad("MakeshiftController", "Nix", 100);
+BleGamepad bleGamepad("Makeshift Controller", "Nix", 100);
 
+Adafruit_DRV2605 drv;
 
 // Joystick axes
 const int joy1X = 36;
@@ -22,19 +25,30 @@ const int buttonB = 27;
 const int buttonX = 26;
 const int buttonY = 25;
 
+const int rightB = 32;
+const int rightT = 33;
+
+const int leftB = 15;
+const int leftT = 2;
 
 // Previous states
-bool lastA = HIGH;
-bool lastB = HIGH;
-bool lastX = HIGH;
-bool lastY = HIGH;
-bool lastSW1 = HIGH;
-bool lastSW2 = HIGH;
+bool lastA = LOW;
+bool lastB = LOW;
+bool lastX = LOW;
+bool lastY = LOW;
+bool lastSW1 = LOW;
+bool lastSW2 = LOW;
+bool lastRT = LOW;
+bool lastLT = LOW;
+bool lastRB = LOW;
+bool lastLB = LOW;
 
 
 void setup() {
-
-  Serial.begin(115200);
+  if (!drv.begin()) {
+    drv.selectLibrary(1); 
+    drv.setMode(DRV2605_MODE_INTTRIG); 
+  }
 
   pinMode(joy1SW, INPUT_PULLUP);
   pinMode(joy2SW, INPUT_PULLUP);
@@ -53,6 +67,7 @@ void handleButton(int pin, bool &lastState, int button)
   bool current = digitalRead(pin);
 
   if (current != lastState) {
+
     if (current == LOW) {
       bleGamepad.press(button);
     } 
@@ -92,20 +107,29 @@ void loop() {
 
 
     // Buttons
-    handleButton(buttonA, lastA, BUTTON_5);
+    handleButton(buttonA, lastA, BUTTON_1);
     handleButton(buttonB, lastB, BUTTON_2);
     handleButton(buttonX, lastX, BUTTON_3);
     handleButton(buttonY, lastY, BUTTON_4);
 
-    handleButton(joy1SW, lastSW1, BUTTON_1);
-    handleButton(joy2SW, lastSW2, BUTTON_6);
+    handleButton(joy1SW, lastSW1, BUTTON_8);
+    handleButton(joy2SW, lastSW2, BUTTON_9);
 
+    handleButton(rightT, lastRT, BUTTON_8);
+    handleButton(rightB, lastRB, BUTTON_6);
+    handleButton(leftT, lastLT, BUTTON_7);
+    handleButton(leftB, lastLB, BUTTON_5);
+
+    if (!lastRT) {
+      drv.setWaveform(0, 1); 
+      drv.setWaveform(1, 0);  
+      drv.go(); 
+    }
 
     // Send everything
     bleGamepad.sendReport();
 
   }
-
 
   delay(20);
 }
